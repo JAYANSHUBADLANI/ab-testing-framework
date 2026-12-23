@@ -1,0 +1,5 @@
+email,outcome,control_pct,email_pct,lift_pts,ci_low,ci_high,relative_lift_pct,z,p_value,p_holm
+Mens E-Mail,visit,10.6167,18.2757,7.659,6.9954,8.3226,72.1405,22.486,5.68517e-112,2.27407e-111
+Mens E-Mail,conversion,0.5726,1.2531,0.6805,0.5,0.861,118.842,7.3851,1.52322e-13,3.04644e-13
+Womens E-Mail,visit,10.6167,15.14,4.5233,3.8894,5.1572,42.6055,13.9492,3.1824e-44,9.5472e-44
+Womens E-Mail,conversion,0.5726,0.8837,0.3111,0.1499,0.4723,54.3313,3.7796,0.000157105,0.000157105

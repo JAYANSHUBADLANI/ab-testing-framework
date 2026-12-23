@@ -2,12 +2,24 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 import numpy as np
-from scipy.stats import norm, chi2_contingency
+from scipy.stats import chi2_contingency, chisquare, norm
 from statsmodels.stats.proportion import proportions_ztest, proportion_confint
+
+
+def _round_p(p_value: float) -> float:
+    # Significant digits, not decimals, so a very small p-value is not stored as 0.
+    return float(f"{float(p_value):.6g}")
+
+
+def _check_counts(conversions: int, size: int, group: str) -> None:
+    if size < 1:
+        raise ValueError(f"{group}_size must be a positive integer.")
+    if not 0 <= conversions <= size:
+        raise ValueError(f"{group}_conversions must be between 0 and {group}_size.")
 
 
 def run_ztest(
@@ -18,6 +30,9 @@ def run_ztest(
     alpha: float = 0.05,
     alternative: str = "two-sided",
 ) -> dict:
+    _check_counts(control_conversions, control_size, "control")
+    _check_counts(treatment_conversions, treatment_size, "treatment")
+
     control_cvr = control_conversions / control_size
     treatment_cvr = treatment_conversions / treatment_size
 
@@ -33,6 +48,11 @@ def run_ztest(
     ci_treatment = proportion_confint(treatment_conversions, treatment_size, alpha=alpha, method="normal")
 
     absolute_lift = treatment_cvr - control_cvr
+    se_diff = np.sqrt(
+        control_cvr * (1 - control_cvr) / control_size
+        + treatment_cvr * (1 - treatment_cvr) / treatment_size
+    )
+    margin = norm.ppf(1 - alpha / 2) * se_diff
     relative_lift = absolute_lift / control_cvr if control_cvr > 0 else float("nan")
 
     return {
@@ -44,8 +64,9 @@ def run_ztest(
         "absolute_lift": round(absolute_lift, 6),
         "relative_lift": round(relative_lift, 6),
         "z_stat": round(float(z_stat), 4),
-        "p_value": round(float(p_value), 6),
+        "p_value": _round_p(p_value),
         "significant": bool(p_value < alpha),
+        "ci_lift": [round(float(absolute_lift - margin), 6), round(float(absolute_lift + margin), 6)],
         "ci_control": [round(ci_control[0], 6), round(ci_control[1], 6)],
         "ci_treatment": [round(ci_treatment[0], 6), round(ci_treatment[1], 6)],
         "control_n": control_size,
@@ -60,6 +81,9 @@ def run_chi_square(
     treatment_size: int,
     alpha: float = 0.05,
 ) -> dict:
+    _check_counts(control_conversions, control_size, "control")
+    _check_counts(treatment_conversions, treatment_size, "treatment")
+
     contingency = np.array([
         [treatment_conversions, treatment_size - treatment_conversions],
         [control_conversions, control_size - control_conversions],
@@ -74,12 +98,35 @@ def run_chi_square(
         "test": "chi-square test of independence",
         "alpha": alpha,
         "chi2_stat": round(float(chi2_stat), 4),
-        "p_value": round(float(p_value), 6),
+        "p_value": _round_p(p_value),
         "dof": int(dof),
         "significant": bool(p_value < alpha),
         "cramers_v": round(float(cramers_v), 6),
         "contingency_table": contingency.tolist(),
         "expected_table": [[round(v, 2) for v in row] for row in expected.tolist()],
+    }
+
+
+def check_srm(
+    group_sizes: list[int],
+    expected_shares: Optional[list[float]] = None,
+    alpha: float = 0.01,
+) -> dict:
+    """Sample ratio mismatch: do the group sizes fit the planned split?"""
+    sizes = np.array(group_sizes)
+    shares = np.full(len(sizes), 1 / len(sizes)) if expected_shares is None else np.array(expected_shares)
+    if len(shares) != len(sizes) or not np.isclose(shares.sum(), 1):
+        raise ValueError("expected_shares must have one share per group and sum to 1.")
+
+    chi2_stat, p_value = chisquare(sizes, f_exp=shares * sizes.sum())
+
+    return {
+        "test": "sample ratio mismatch",
+        "alpha": alpha,
+        "group_sizes": sizes.tolist(),
+        "chi2_stat": round(float(chi2_stat), 4),
+        "p_value": _round_p(p_value),
+        "mismatch": bool(p_value < alpha),
     }
 
 
@@ -120,6 +167,8 @@ def calculate_sample_size(
         raise ValueError("baseline_rate must be between 0 and 1 (exclusive).")
     if mde <= 0:
         raise ValueError("mde must be a positive number.")
+    if baseline_rate + mde >= 1:
+        raise ValueError("baseline_rate + mde must be below 1.")
 
     z_alpha = norm.ppf(1 - alpha / 2)
     z_beta = norm.ppf(power)
@@ -154,7 +203,7 @@ def generate_report(
 
     report = {
         "experiment": experiment_name,
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "results": results,
     }
 
@@ -171,11 +220,11 @@ def generate_report(
 if __name__ == "__main__":
     print("Running self-test...\n")
 
-    z = run_ztest(560, 5000, 500, 5000, alpha=0.05, alternative="larger")
+    z = run_ztest(500, 5000, 560, 5000, alpha=0.05, alternative="larger")
     print("Z-test result:")
     print(json.dumps(z, indent=2))
 
-    chi = run_chi_square(560, 5000, 500, 5000)
+    chi = run_chi_square(500, 5000, 560, 5000)
     print("\nChi-square result:")
     print(json.dumps(chi, indent=2))
 

@@ -1,106 +1,152 @@
 {
-  "experiment": "AB Testing Framework Demo",
-  "generated_at": "2026-07-31T07:32:13.227273Z",
+  "experiment": "Hillstrom email experiment",
+  "generated_at": "2026-12-23T09:42:02Z",
   "results": {
-    "scenario_1_landing_page": {
-      "ztest": {
+    "sample_ratio_check": {
+      "test": "sample ratio mismatch",
+      "alpha": 0.01,
+      "group_sizes": [
+        21387,
+        21307,
+        21306
+      ],
+      "chi2_stat": 0.2025,
+      "p_value": 0.903693,
+      "mismatch": false
+    },
+    "aa_false_alarm_rate": {
+      "visit": 0.045,
+      "conversion": 0.0566
+    },
+    "Mens E-Mail": {
+      "visit": {
         "test": "two-proportion z-test",
         "alternative": "two-sided",
         "alpha": 0.05,
-        "control_cvr": 0.09,
-        "treatment_cvr": 0.108,
-        "absolute_lift": 0.018,
-        "relative_lift": 0.2,
-        "z_stat": 3.929,
-        "p_value": 8.5e-05,
+        "control_cvr": 0.106167,
+        "treatment_cvr": 0.182757,
+        "absolute_lift": 0.07659,
+        "relative_lift": 0.721405,
+        "z_stat": 22.486,
+        "p_value": 5.68517e-112,
         "significant": true,
+        "ci_lift": [
+          0.069954,
+          0.083226
+        ],
         "ci_control": [
-          0.083916,
-          0.096084
+          0.102031,
+          0.110304
         ],
         "ci_treatment": [
-          0.101402,
-          0.114598
+          0.177568,
+          0.187946
         ],
-        "control_n": 8500,
-        "treatment_n": 8500
+        "control_n": 21306,
+        "treatment_n": 21307
       },
-      "chi_square": {
-        "test": "chi-square test of independence",
-        "alpha": 0.05,
-        "chi2_stat": 15.4374,
-        "p_value": 8.5e-05,
-        "dof": 1,
-        "significant": true,
-        "cramers_v": 0.030134,
-        "contingency_table": [
-          [
-            918,
-            7582
-          ],
-          [
-            765,
-            7735
-          ]
-        ],
-        "expected_table": [
-          [
-            841.5,
-            7658.5
-          ],
-          [
-            841.5,
-            7658.5
-          ]
-        ]
-      }
-    },
-    "scenario_2_email_ctr": {
-      "ztest": {
+      "conversion": {
         "test": "two-proportion z-test",
-        "alternative": "larger",
+        "alternative": "two-sided",
         "alpha": 0.05,
-        "control_cvr": 0.08,
-        "treatment_cvr": 0.092,
-        "absolute_lift": 0.012,
-        "relative_lift": 0.15,
-        "z_stat": 3.3154,
-        "p_value": 0.000458,
+        "control_cvr": 0.005726,
+        "treatment_cvr": 0.012531,
+        "absolute_lift": 0.006805,
+        "relative_lift": 1.188422,
+        "z_stat": 7.3851,
+        "p_value": 1.52322e-13,
         "significant": true,
+        "ci_lift": [
+          0.005,
+          0.00861
+        ],
         "ci_control": [
-          0.075146,
-          0.084854
+          0.004713,
+          0.006739
         ],
         "ci_treatment": [
-          0.086829,
-          0.097171
+          0.011037,
+          0.014025
         ],
-        "control_n": 12000,
-        "treatment_n": 12000
+        "control_n": 21306,
+        "treatment_n": 21307
       }
     },
-    "scenario_3_planning": {
-      "sample_size": {
-        "n_per_group": 3213,
-        "total_n": 6426,
-        "baseline_rate": 0.08,
-        "treatment_rate": 0.1,
-        "mde": 0.02,
+    "Womens E-Mail": {
+      "visit": {
+        "test": "two-proportion z-test",
+        "alternative": "two-sided",
+        "alpha": 0.05,
+        "control_cvr": 0.106167,
+        "treatment_cvr": 0.1514,
+        "absolute_lift": 0.045233,
+        "relative_lift": 0.426055,
+        "z_stat": 13.9492,
+        "p_value": 3.1824e-44,
+        "significant": true,
+        "ci_lift": [
+          0.038894,
+          0.051572
+        ],
+        "ci_control": [
+          0.102031,
+          0.110304
+        ],
+        "ci_treatment": [
+          0.146597,
+          0.156204
+        ],
+        "control_n": 21306,
+        "treatment_n": 21387
+      },
+      "conversion": {
+        "test": "two-proportion z-test",
+        "alternative": "two-sided",
+        "alpha": 0.05,
+        "control_cvr": 0.005726,
+        "treatment_cvr": 0.008837,
+        "absolute_lift": 0.003111,
+        "relative_lift": 0.543313,
+        "z_stat": 3.7796,
+        "p_value": 0.000157105,
+        "significant": true,
+        "ci_lift": [
+          0.001499,
+          0.004723
+        ],
+        "ci_control": [
+          0.004713,
+          0.006739
+        ],
+        "ci_treatment": [
+          0.007583,
+          0.010091
+        ],
+        "control_n": 21306,
+        "treatment_n": 21387
+      }
+    },
+    "mde": {
+      "visit": {
+        "mde_absolute": 0.008362,
+        "mde_relative": 0.078759,
+        "baseline_rate": 0.10616727682343002,
+        "n_per_group": 21306,
         "alpha": 0.05,
         "power": 0.8
       },
-      "mde": {
-        "mde_absolute": 0.019624,
-        "mde_relative": 0.245305,
-        "baseline_rate": 0.08,
-        "n_per_group": 3000,
+      "conversion": {
+        "mde_absolute": 0.002048,
+        "mde_relative": 0.357678,
+        "baseline_rate": 0.005726086548390125,
+        "n_per_group": 21306,
         "alpha": 0.05,
         "power": 0.8
       }
     }
   },
   "metadata": {
-    "author": "Jayanshu Badlani",
-    "framework": "ab_test.py v1.0"
+    "analyst": "Jayanshu Badlani",
+    "p_values": "unadjusted"
   }
 }

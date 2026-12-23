@@ -13,3 +13,10 @@ venv/
 
 # macOS
 .DS_Store
+
+# Dataset (scripts/download_data.py fetches it)
+data/*.csv
+
+# Test cache and self-test output
+.pytest_cache/
+results/self_test_report.json

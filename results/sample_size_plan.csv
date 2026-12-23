@@ -1,0 +1,5 @@
+outcome,baseline_pct,lift_pts,power,n_per_group
+visit,10.6167,4.52331,0.8,860
+visit,10.6167,4.52331,0.9,1151
+conversion,0.572609,0.311106,0.8,11723
+conversion,0.572609,0.311106,0.9,15694
